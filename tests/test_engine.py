@@ -8,11 +8,12 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 from xorchestra.engine import make_plan, resume_run, start_run
 from xorchestra.models import AgentSpec, Config, Plan, TaskSpec, ValidationError
 from xorchestra.store import Store, run_lock
-from xorchestra.workspace import WorkspaceError, inspect_repo
+from xorchestra.workspace import WorkspaceError, WorkspaceManager, inspect_repo
 
 
 FIXTURE_WORKER = r'''
@@ -299,6 +300,22 @@ class EngineTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn("one=succeeded", result["summary"]["text"])
         self.assertNotIn("one=failed", result["summary"]["text"])
         self.assertNotIn("A previous invocation-level error", (self.run / "report.md").read_text())
+
+    async def test_summary_workspace_failure_preserves_completed_run(self):
+        original = WorkspaceManager.create_task
+
+        def create_task(manager, task_id, patches):
+            if task_id.startswith("summary-"):
+                raise WorkspaceError("Cannot create summary worktree")
+            return original(manager, task_id, patches)
+
+        with patch.object(WorkspaceManager, "create_task", create_task):
+            result = await self.start(Plan("Summary failure", (self.task("one"),)), summarize=True)
+        self.assertEqual(result["status"], "completed")
+        self.assertEqual(result["tasks"][0]["status"], "succeeded")
+        self.assertEqual(result["summary"]["status"], "failed")
+        self.assertIn("Cannot create summary worktree", result["summary"]["error"])
+        self.assertIsNone(result["run_error"])
 
     async def test_existing_integration_is_verified_after_interrupted_finalization(self):
         plan = Plan("Preserve human integration edits", (self.task("writer", writes="src/result.txt"),))

@@ -321,8 +321,19 @@ class WorkspaceManager:
             path, "diff", "--no-ext-diff", "--no-textconv", "--no-renames", "--name-only", "-z",
             workspace.baseline, "--",
         ).stdout)
+        # The worktree can hide changes already committed or staged by restoring
+        # their files without staging the restoration. Validate every Git view
+        # before deciding there is nothing to capture.
+        committed = _nul_names(_git(
+            path, "diff", "--no-ext-diff", "--no-textconv", "--no-renames", "--name-only", "-z",
+            workspace.baseline, "HEAD", "--",
+        ).stdout)
+        staged_names = _nul_names(_git(
+            path, "diff", "--cached", "--no-ext-diff", "--no-textconv", "--no-renames", "--name-only", "-z",
+            workspace.baseline, "--",
+        ).stdout)
         untracked = _nul_names(_git(path, "ls-files", "--others", "--exclude-standard", "-z").stdout)
-        names = sorted(set(tracked + untracked))
+        names = sorted(set(tracked + committed + staged_names + untracked))
         _validate_names(path, names, allowed_paths, allow_writes)
         if names:
             _git(path, "add", "--all", "--", ".")
