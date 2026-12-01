@@ -2,6 +2,14 @@
 
 Date: **2026-12-01**. This record separates local evidence from unverified provider behavior.
 
+## Follow-up live checks
+
+On the same date, Claude Code 2.1.333 completed a live read response through the adapter. A separate temporary Git repository also completed a Claude write task, a dependent read task, a configured content check, and patch integration. This does not establish performance or correctness for other tasks or versions.
+
+Antigravity CLI 1.5.20 was found on Windows, but its CLI requested authentication and did not complete a model turn. The Windows app installation does not by itself establish an authenticated CLI session or an `agy` executable on the Linux PATH.
+
+After the workspace capture regression fix, all 76 local tests passed outside the restricted execution sandbox. The SIGINT test timed out inside that sandbox; the successful unrestricted run does not establish signal behavior there.
+
 ## Local evidence
 
 The complete standard-library test suite passed: **74 tests**, using the local Linux execution environment. The recorded full run completed in approximately 11.6 seconds; this timing is a test-environment observation, not an application performance benchmark.
@@ -27,7 +35,7 @@ Editable installation and wheel packaging both succeeded. Example JSON files par
 
 ## Not established by these results
 
-- No live Claude/Codex/Gemini/Antigravity account turn was performed during this implementation.
+- No live Codex, Gemini or Antigravity account turn was performed in this validation.
 - Native Windows and macOS operation are not certified by the local Linux test run. Ubuntu/WSL is the initial recommended execution environment; WSL itself was not a separate live test host.
 - No measured cost reduction, coding-quality improvement, model ranking or production load benchmark is claimed.
 - The test suite does not prove OS sandbox isolation, resistance to every malicious repository, or exactly-once external side effects.

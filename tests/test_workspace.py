@@ -155,6 +155,27 @@ class WorkspaceTests(unittest.TestCase):
         with self.assertRaisesRegex(WorkspaceError, "outside its declared paths"):
             self.capture(task)
 
+    def test_committed_change_hidden_by_unstaged_restore_is_rejected(self):
+        for writes in (False, True):
+            with self.subTest(writes=writes):
+                task = self.manager.create_task(f"hidden-{str(writes).lower()}", [])
+                (task.path / "README.md").write_text("outside scope\n")
+                git(task.path, "add", "README.md")
+                git(task.path, "commit", "-m", "Hidden change")
+                (task.path / "README.md").write_text("Original project\n")
+                with self.assertRaisesRegex(WorkspaceError, "Read-only task|outside its declared paths"):
+                    self.capture(task, paths=("src/",) if writes else (), writes=writes)
+
+    def test_allowed_committed_change_restored_in_worktree_exports_no_patch(self):
+        task = self.manager.create_task("restored", [])
+        (task.path / "src" / "base.txt").write_text("temporary\n")
+        git(task.path, "add", ".")
+        git(task.path, "commit", "-m", "Temporary change")
+        (task.path / "src" / "base.txt").write_text("base\n")
+        result = self.capture(task)
+        self.assertIsNone(result.patch)
+        self.assertEqual(result.changed_files, [])
+
     def test_scopes_are_literal_and_cannot_escape(self):
         task = self.manager.create_task("scopes", [])
         for scope in ("../", "/tmp/", "src/*.py", "src/../", ".git/", "src\\file"):
