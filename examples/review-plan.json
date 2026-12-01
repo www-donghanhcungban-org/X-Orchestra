@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "goal": "Review architecture and failure handling, then synthesize actionable findings",
+  "tasks": [
+    {"id": "architecture", "title": "Architecture review", "agent": "implementer", "prompt": "Read the code and identify the three highest-impact architecture issues. Cite exact files and evidence. Do not edit files.", "access": "read", "paths": [], "depends_on": [], "checks": [], "max_attempts": 1},
+    {"id": "failure-handling", "title": "Failure and recovery review", "agent": "reviewer", "prompt": "Read code paths for subprocess errors, persistence, cancellation and recovery. Report concrete bugs with repro suggestions. Do not edit files.", "access": "read", "paths": [], "depends_on": [], "checks": [], "max_attempts": 1},
+    {"id": "synthesis", "title": "Prioritize evidence", "agent": "planner", "prompt": "Cross-check the two reviews against source. Return a prioritized action list and distinguish observed defects from hypotheses. Do not edit files.", "access": "read", "paths": [], "depends_on": ["architecture", "failure-handling"], "checks": [], "max_attempts": 1}
+  ]
+}

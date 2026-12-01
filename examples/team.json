@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "manager": "planner",
+  "max_parallel": 3,
+  "max_output_bytes": 2000000,
+  "agents": {
+    "planner": {"provider": "claude", "description": "Split goals into scoped tasks, assign workers, and synthesize evidence", "timeout": 600},
+    "backend": {"provider": "codex", "description": "Implement backend and data contracts in declared paths", "max_parallel": 2, "timeout": 1200},
+    "frontend": {"provider": "claude", "description": "Implement frontend in declared paths", "timeout": 1200},
+    "reviewer": {"provider": "codex", "description": "Independent review of all implementation dependencies", "timeout": 600},
+    "docs": {"provider": "antigravity", "description": "Documentation and explanatory review; experimental CLI adapter", "timeout": 600}
+  },
+  "checks": {}
+}

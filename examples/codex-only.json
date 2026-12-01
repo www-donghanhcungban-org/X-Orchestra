@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "manager": "planner",
+  "max_parallel": 2,
+  "agents": {
+    "planner": {"provider": "codex", "description": "Plan tasks and synthesize evidence", "timeout": 600},
+    "implementer": {"provider": "codex", "description": "Implement scoped code changes", "max_parallel": 2, "timeout": 1200},
+    "reviewer": {"provider": "codex", "description": "Review all dependency code and run only configured checks", "timeout": 600}
+  },
+  "checks": {}
+}

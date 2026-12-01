@@ -1,0 +1,34 @@
+[build-system]
+requires = ["setuptools>=77.0.3"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "x-orchestra"
+version = "0.1.0"
+description = "One coordinator, many AI CLIs: durable DAG execution in isolated Git worktrees"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+authors = [{name = "X-Orchestra contributors"}]
+dependencies = []
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Environment :: Console",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+]
+
+[project.scripts]
+xorchestra = "xorchestra.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+xorchestra = ["py.typed"]
+
+[project.urls]
+Repository = "https://github.com/www-donghanhcungban-org/X-Orchestra"
+Issues = "https://github.com/www-donghanhcungban-org/X-Orchestra/issues"
